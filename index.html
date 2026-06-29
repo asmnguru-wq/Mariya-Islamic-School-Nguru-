@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mariya Islamic School - Result System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            background: #eef3f8;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .form-container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #ccc;
+        }
+
+        /* Student Portal Layout */
+        .student-container { border-top: 5px solid #1e3a8a; }
+        .btn-search { background: #1e3a8a; color: white; padding: 12px; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; width: 100%; }
+        .result-sheet { display: none; margin-top: 25px; padding: 20px; border: 2px solid #1e3a8a; background: #fff; border-radius: 6px; }
+        .bio-display { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; background: #f8fafc; padding: 12px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 13px; }
+
+        /* Admin Panel Layout */
+        .admin-container { 
+            display: none; 
+            border-top: 5px solid #006400; 
+            margin-top: 20px;
+        }
+        
+        .admin-header {
+            border-bottom: 2px solid #006400;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #006400;
+            font-size: 16px;
+        }
+
+        .admin-section-title {
+            background: #006400; color: white; padding: 10px; font-size: 14px; font-weight: bold; margin: 15px 0 10px 0; border-radius: 3px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase;
+        }
+
+        .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        label { font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #333; }
+        input[type="text"], input[type="number"], select, input[type="password"] { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-sizing: border-box; width: 100%; }
+        input:focus, select:focus { outline: none; border-color: #006400; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px 2px; text-align: center; }
+        th { background-color: #f8f9fa; font-size: 12px; color: #555; }
+        .table-input { width: 100%; padding: 8px 2px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; font-size: 14px; box-sizing: border-box; }
+        .readonly-input { background-color: #f3f4f6; color: #333; border: 1px solid #ddd; }
+        
+        .grade-output-input { background-color: #f0fdf4; color: #006400; border: 2px solid #22c55e; font-size: 18px !important; font-weight: 900 !important; }
+        .grade-text-view { font-size: 18px !important; font-weight: bold !important; color: #006400; background-color: #f0fdf4 !important; }
+
+        .btn-submit { width: 100%; padding: 12px; background: #006400; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 15px; text-transform: uppercase; }
+
+        /* Saved list style */
+        .saved-list-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            padding: 10px;
+        }
+        .saved-list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .student-clickable-name {
+            cursor: pointer;
+            color: #1e3a8a;
+            font-weight: bold;
+            flex-grow: 1;
+        }
+        .student-clickable-name:hover {
+            text-decoration: underline;
+        }
+        .btn-delete {
+            background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px;
+        }
+        .btn-delete:hover { background: #dc2626; }
+        
+        /* Preview section */
+        .admin-result-preview {
+            display: none;
+            margin-top: 10px;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+
+        /* Admin floating button */
+        .admin-toggle-wrapper {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            z-index: 998;
+        }
+        .btn-admin-toggle {
+            background: #374151; color: white; padding: 10px 16px; border: none; border-radius: 50px; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 6px;
+        }
+
+        /* Password Popup */
+        .password-popup {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 2px solid #006400;
+            z-index: 1000;
+            width: 280px;
+        }
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; margin: 0; }
+            .form-container:not(.student-container), .btn-search, #search_reg_no, label, .student-container h2, .student-container h1, .student-container p, .admin-toggle-wrapper, .password-popup, .popup-overlay { display: none !important; }
+            .student-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+            .result-sheet { display: block !important; border: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================= STUDENT PORTAL ================= -->
+<div class="form-container student-container" id="studentPortalSection">
+    <h1 style="color:#1e3a8a; margin:0 0 10px 0; text-align:center; font-size:22px; font-weight:900; letter-spacing:1px;">MARIYA ISLAMIC SCHOOL NGURU</h1>
+    <h2 style="color:#475569; margin:0 0 5px 0; text-align:center; font-size:15px; font-weight:bold; border-top:1px dashed #cbd5e1; padding-top:10px;">STUDENT RESULT PORTAL</h2>
+    <p style="text-align:center; margin:0 0 15px 0; font-size:13px; color:#666;">Enter Registration Number to Check Result</p>
+
+    <div class="form-group">
+        <!-- An canza placeholder anan zuwa Enter your registration number -->
+        <input type="text" id="search_reg_no" placeholder="Enter your registration number">
+        <button type="button" class="btn-search" onclick="checkStudentResult()">🔍 CHECK RESULT</button>
+    </div>
+
+    <div class="result-sheet" id="resultSheet">
+        <div style="text-align:center; margin-bottom:15px; border-bottom:2px solid #1e3a8a; padding-bottom:10px;">
+            <h3 style="margin:0; color:#1e3a8a;">MARIYA ISLAMIC SCHOOL NGURU</h3>
+            <span style="font-size:12px; font-weight:bold; color:#666;">OFFICIAL REPORT SHEET</span>
+        </div>
+        
+        <div class="bio-display">
+            <div><strong>Name:</strong> <span id="view_name"></span></div>
+            <div><strong>Reg No:</strong> <span id="view_reg"></span></div>
+            <div><strong>Gender:</strong> <span id="view_gender"></span></div>
+            <div><strong>Class:</strong> <span id="view_class"></span></div>
+            <div><strong>Term:</strong> <span id="view_term"></span></div>
+            <div><strong>Session:</strong> <span id="view_session"></span></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding-left:5px;">SUBJECT</th>
+                    <th>1ST CA</th>
+                    <th>2ND CA</th>
+                    <th>EXAM</th>
+                    <th>TOTAL</th>
+                    <th>GRADE</th>
+                </tr>
+            </thead>
+            <tbody id="viewTableBody"></tbody>
+        </table>
+        <center><button style="margin-top:15px; background:#10b981; color:white; padding:10px 20px; border:none; border-radius:4px; cursor:pointer; font-weight:bold;" onclick="window.print()">📥 PRINT RESULT</button></center>
+    </div>
+</div>
+
+<!-- Admin panel toggle button -->
+<div class="admin-toggle-wrapper" id="adminToggleBtnWrapper">
+    <button class="btn-admin-toggle" onclick="openPasswordPopup('login')">🔒 Admin Panel</button>
+</div>
+
+<!-- ================= ADMIN ENTRY PANEL ================= -->
+<div class="form-container admin-container" id="adminPanel">
+    <div class="admin-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>ADMIN ENTRY PANEL</span>
+        <button type="button" onclick="closeAdminPanelAndShowPortal()" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; font-weight:bold;">Close & Go Back</button>
+    </div>
+
+    <form id="resultForm" onsubmit="saveResult(event)">
+        <div class="admin-section-title">BIO-DATA</div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="student_name" required></div>
+        <div class="form-group"><label>Reg No</label><input type="text" id="reg_no" placeholder="MIS/2026/001" required></div>
+        
+        <div class="grid-row">
+            <div class="form-group">
+                <label>Gender</label>
+                <select id="gender"><option value="Male">Male</option><option value="Female">Female</option></select>
+            </div>
+            <div class="form-group">
+                <label>Class</label>
+                <select id="class"><option value="JSS1">JSS1</option><option value="JSS2">JSS2</option><option value="JSS3">JSS3</option><option value="SS1">SS1</option><option value="SS2">SS2</option><option value="SS3">SS3</option></select>
+            </div>
+        </div>
+        
+        <div class="grid-row">
+            <div class="form-group">
+                <label>Term</label>
+                <select id="term"><option value="First Term">First Term</option><option value="Second Term">Second Term</option><option value="Third Term">Third Term</option></select>
+            </div>
+            <div class="form-group"><label>Session</label><input type="text" id="session" value="2025/2026" required></div>
+        </div>
+
+        <div class="admin-section-title">
+            <span>SCORES</span>
+            <button type="button" onclick="addSubjectRow()" style="background:orange; color:white; border:none; padding:4px 8px; border-radius:3px; cursor:pointer; font-size:11px; font-weight:bold;">+ Add Subject</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Subject</th>
+                    <th style="width: 14%;">1ST CA</th>
+                    <th style="width: 14%;">2ND CA</th>
+                    <th style="width: 14%;">EXAM</th>
+                    <th style="width: 14%;">TOTAL</th>
+                    <th style="width: 10%;">GRADE</th>
+                    <th style="width: 4%;">X</th>
+                </tr>
+            </thead>
+            <tbody id="subjectTableBody">
+                <tr>
+                    <td><input type="text" class="table-input sub-name" value="MATHEMATICS" required style="text-align:left;"></td>
+                    <td><input type="number" class="table-input ca1" min="0" max="40" oninput="calculateAdminRow(this)"></td>
+                    <td><input type="number" class="table-input ca2" min="0" max="40" oninput="calculateAdminRow(this)"></td>
+                    <td><input type="number" class="table-input exam" min="0" max="60" oninput="calculateAdminRow(this)"></td>
+                    <td><input type="text" class="table-input total-output readonly-input" value="-" readonly></td>
+                    <td><input type="text" class="table-input grade-output grade-output-input" value="-" readonly></td>
+                    <td><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:red; color:white; border:none; padding: 4px; cursor:pointer; border-radius:3px;">x</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn-submit">SAVE RESULT</button>
+    </form>
+
+    <!-- SAVED RESULTS VIEW AND DELETE -->
+    <div class="admin-section-title" style="margin-top: 30px; background: #374151;">LIST OF SAVED RESULTS (Click name to preview)</div>
+    <div id="savedResultsListWrapper" style="max-height: 350px; overflow-y: auto; padding: 5px; border: 1px dashed #ccc; border-radius: 5px;">
+        <!-- Loaded via JavaScript from Firebase -->
+    </div>
+</div>
+
+<!-- PASSWORD POPUP SYSTEM -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePasswordPopup()"></div>
+<div class="password-popup" id="passwordPopup">
+    <h3 style="margin-top:0; color:#006400; font-size:15px; text-align:center;" id="popupTitle">Enter Security Password</h3>
+    <input type="password" id="adminPasswordInput" placeholder="Password">
+    <input type="hidden" id="popupActionType">
+    <input type="hidden" id="targetDeleteRegNo">
+    <button type="button" onclick="verifyAdminPassword()" style="width:100%; background:#006400; color:white; border:none; padding:10px; margin-top:10px; border-radius:4px; font-weight:bold; cursor:pointer;">SUBMIT</button>
+    <button type="button" onclick="closePasswordPopup()" style="width:100%; background:#ef4444; color:white; border:none; padding:8px; margin-top:5px; border-radius:4px; font-size:12px; cursor:pointer;">Cancel</button>
+</div>
+
+<!-- Firebase SDKs via CDN -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-mzn2aEHvTo46XOHtNHx6fs1MT-yrgkU",
+      authDomain: "mariya-islamic-school-result.firebaseapp.com",
+      databaseURL: "https://mariya-islamic-school-result-default-rtdb.firebaseio.com",
+      projectId: "mariya-islamic-school-result",
+      storageBucket: "mariya-islamic-school-result.firebasestorage.app",
+      messagingSenderId: "455724918361",
+      appId: "1:455724918361:web:fd827ea53b7c4bee143348",
+      measurementId: "G-EL58NX8XWB"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const ADMIN_PASSWORD = "Mariya@2026";
+
+    // Bind functions to window object for inline HTML onclick handlers
+    window.openPasswordPopup = function(action, regNo = '') {
+        document.getElementById('popupOverlay').style.display = 'block';
+        document.getElementById('passwordPopup').style.display = 'block';
+        document.getElementById('popupActionType').value = action;
+        document.getElementById('targetDeleteRegNo').value = regNo;
+        
+        if(action === 'delete') {
+            document.getElementById('popupTitle').innerText = "Password to Confirm Delete";
+            document.getElementById('popupTitle').style.color = "#ef4444";
+        } else {
+            document.getElementById('popupTitle').innerText = "Enter Security Password";
+            document.getElementById('popupTitle').style.color = "#006400";
+        }
+        document.getElementById('adminPasswordInput').focus();
+    }
+
+    window.closePasswordPopup = function() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        document.getElementById('passwordPopup').style.display = 'none';
+        document.getElementById('adminPasswordInput').value = '';
+    }
+
+    window.verifyAdminPassword = function() {
+        const input = document.getElementById('adminPasswordInput').value;
+        const action = document.getElementById('popupActionType').value;
+        const regNoToDelete = document.getElementById('targetDeleteRegNo').value;
+
+        if (input === ADMIN_PASSWORD) {
+            if (action === 'login') {
+                document.getElementById('studentPortalSection').style.display = 'none';
+                document.getElementById('adminToggleBtnWrapper').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadSavedResultsList();
+                closePasswordPopup();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (action === 'delete') {
+                const safeRegNo = regNoToDelete.replace(/\//g, "_");
+                remove(ref(db, 'results/' + safeRegNo)).then(() => {
+                    alert("Result deleted successfully from Firebase cloud!");
+                    loadSavedResultsList();
+                    closePasswordPopup();
+                }).catch((error) => {
+                    alert("Error deleting record: " + error.message);
+                });
+            }
+        } else {
+            alert("Incorrect password! Please try again.");
+        }
+    }
+
+    function loadSavedResultsList() {
+        const listWrapper = document.getElementById('savedResultsListWrapper');
+        listWrapper.innerHTML = "<p style='text-align:center; color:#9ca3af; font-size:12px; margin:10px 0;'>Loading data from cloud...</p>";
+
+        get(ref(db, 'results/')).then((snapshot) => {
+            listWrapper.innerHTML = "";
+            if (!snapshot.exists()) {
+                listWrapper.innerHTML = "<p style='text-align:center; color:#9ca3af; font-size:12px; margin:10px 0;'>No results saved yet.</p>";
+                return;
+            }
+
+            const allResults = snapshot.val();
+            Object.keys(allResults).forEach(safeKey => {
+                const student = allResults[safeKey];
+                const card = document.createElement('div');
+                card.className = 'saved-list-card';
+                
+                let subjectsRows = '';
+                student.subjects.forEach(s => {
+                    subjectsRows += `
+                        <tr>
+                            <td style="text-align:left; font-size:11px; padding:4px;">${s.subName}</td>
+                            <td style="font-size:11px; padding:4px;">${s.ca1}</td>
+                            <td style="font-size:11px; padding:4px;">${s.ca2}</td>
+                            <td style="font-size:11px; padding:4px;">${s.exam}</td>
+                            <td style="font-size:11px; padding:4px; font-weight:bold;">${s.total}</td>
+                            <td style="font-size:12px; padding:4px; font-weight:bold; color:#006400;">${s.grade}</td>
+                        </tr>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="saved-list-item-header">
+                        <div class="student-clickable-name" onclick="toggleResultPreview('${safeKey}')">
+                            📄 ${student.name} <span style="font-weight:normal; color:#6b7280; font-size:12px;">(${student.regNo} - ${student.class})</span>
+                        </div>
+                        <button class="btn-delete" onclick="openPasswordPopup('delete', '${student.regNo}')">🗑️ DELETE</button>
+                    </div>
+                    
+                    <div class="admin-result-preview" id="preview_${safeKey}">
+                        <p style="margin: 0 0 5px 0; font-size: 11px; color:#555;"><strong>Term:</strong> ${student.term} | <strong>Session:</strong> ${student.session} | <strong>Gender:</strong> ${student.gender}</p>
+                        <table style="margin-top: 5px; background: #fff;">
+                            <thead>
+                                <tr style="background: #f1f5f9;">
+                                    <th style="font-size:10px; padding:4px; text-align:left;">Subject</th>
+                                    <th style="font-size:10px; padding:4px;">CA1</th>
+                                    <th style="font-size:10px; padding:4px;">CA2</th>
+                                    <th style="font-size:10px; padding:4px;">Exam</th>
+                                    <th style="font-size:10px; padding:4px;">Total</th>
+                                    <th style="font-size:10px; padding:4px;">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${subjectsRows}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                listWrapper.appendChild(card);
+            });
+        }).catch((error) => {
+            listWrapper.innerHTML = "<p style='text-align:center; color:red; font-size:12px;'>Error fetching records.</p>";
+        });
+    }
+
+    window.toggleResultPreview = function(safeKey) {
+        const previewDiv = document.getElementById(`preview_${safeKey}`);
+        if (previewDiv.style.display === "block") {
+            previewDiv.style.display = "none";
+        } else {
+            previewDiv.style.display = "block";
+        }
+    }
+
+    window.closeAdminPanelAndShowPortal = function() {
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('studentPortalSection').style.display = 'block';
+        document.getElementById('adminToggleBtnWrapper').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addSubjectRow = function() {
+        const tbody = document.getElementById('subjectTableBody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" class="table-input sub-name" placeholder="Subject" required style="text-align:left;"></td>
+            <td><input type="number" class="table-input ca1" min="0" max="40" oninput="calculateAdminRow(this)"></td>
+            <td><input type="number" class="table-input ca2" min="0" max="40" oninput="calculateAdminRow(this)"></td>
+            <td><input type="number" class="table-input exam" min="0" max="60" oninput="calculateAdminRow(this)"></td>
+            <td><input type="text" class="table-input total-output readonly-input" value="-" readonly></td>
+            <td><input type="text" class="table-input grade-output grade-output-input" value="-" readonly></td>
+            <td><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:red; color:white; border:none; padding: 4px; cursor:pointer; border-radius:3px;">x</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    window.calculateAdminRow = function(input) {
+        const row = input.parentElement.parentElement;
+        const ca1 = parseFloat(row.querySelector('.ca1').value);
+        const ca2 = parseFloat(row.querySelector('.ca2').value);
+        const exam = parseFloat(row.querySelector('.exam').value);
+
+        if (isNaN(ca1) || isNaN(ca2) || isNaN(exam)) {
+            row.querySelector('.total-output').value = "-";
+            row.querySelector('.grade-output').value = "-";
+            return;
+        }
+
+        const total = ca1 + ca2 + exam;
+        row.querySelector('.total-output').value = total;
+        row.querySelector('.grade-output').value = getGrade(total);
+    }
+
+    function getGrade(total) {
+        if (total >= 85) return "A1";
+        if (total >= 75) return "B2";
+        if (total >= 70) return "B3";
+        if (total >= 60) return "C4";
+        if (total >= 55) return "C5";
+        if (total >= 50) return "C6";
+        if (total >= 45) return "D7";
+        if (total >= 40) return "E8";
+        return "F9";
+    }
+
+    window.saveResult = function(event) {
+        event.preventDefault();
+        const regNo = document.getElementById('reg_no').value.trim();
+        const safeRegNo = regNo.replace(/\//g, "_");
+
+        const studentData = {
+            name: document.getElementById('student_name').value,
+            regNo: regNo,
+            gender: document.getElementById('gender').value,
+            class: document.getElementById('class').value,
+            term: document.getElementById('term').value,
+            session: document.getElementById('session').value,
+            subjects: []
+        };
+
+        const rows = document.querySelectorAll('#subjectTableBody tr');
+        rows.forEach(row => {
+            const subName = row.querySelector('.sub-name').value;
+            const ca1 = parseFloat(row.querySelector('.ca1').value) || 0;
+            const ca2 = parseFloat(row.querySelector('.ca2').value) || 0;
+            const exam = parseFloat(row.querySelector('.exam').value) || 0;
+            const total = ca1 + ca2 + exam;
+            const grade = getGrade(total);
+
+            studentData.subjects.push({ subName, ca1, ca2, exam, total, grade });
+        });
+
+        // Save to Firebase Database
+        set(ref(db, 'results/' + safeRegNo), studentData).then(() => {
+            alert("Result saved successfully for " + studentData.name + " to Firebase Cloud!");
+            document.getElementById('resultForm').reset();
+            document.querySelectorAll('.total-output').forEach(el => el.value = "-");
+            document.querySelectorAll('.grade-output').forEach(el => el.value = "-");
+            loadSavedResultsList();
+        }).catch((error) => {
+            alert("Error saving record: " + error.message);
+        });
+    }
+
+    window.checkStudentResult = function() {
+        const searchReg = document.getElementById('search_reg_no').value.trim();
+        const sheet = document.getElementById('resultSheet');
+        
+        if (searchReg === "") {
+            alert("Please enter a Registration Number!");
+            return;
+        }
+
+        const safeRegNo = searchReg.replace(/\//g, "_");
+
+        // Fetch from Firebase Realtime Database
+        get(ref(db, 'results/' + safeRegNo)).then((snapshot) => {
+            if (snapshot.exists()) {
+                const student = snapshot.val();
+                document.getElementById('view_name').innerText = student.name;
+                document.getElementById('view_reg').innerText = student.regNo;
+                document.getElementById('view_gender').innerText = student.gender;
+                document.getElementById('view_class').innerText = student.class;
+                document.getElementById('view_term').innerText = student.term;
+                document.getElementById('view_session').innerText = student.session;
+
+                const tbody = document.getElementById('viewTableBody');
+                tbody.innerHTML = "";
+
+                student.subjects.forEach(sub => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="text-align:left; font-weight:bold; padding:8px;">${sub.subName}</td>
+                        <td>${sub.ca1}</td>
+                        <td>${sub.ca2}</td>
+                        <td>${sub.exam}</td>
+                        <td style="font-weight:bold; background:#f3f4f6;">${sub.total}</td>
+                        <td class="grade-text-view">${sub.grade}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                sheet.style.display = "block";
+            } else {
+                sheet.style.display = "none";
+                alert("No result found for this registration number!");
+            }
+        }).catch((error) => {
+            alert("Error retrieving result: " + error.message);
+        });
+    }
+
+    document.getElementById('resultForm').addEventListener('submit', window.saveResult);
+</script>
+
+</body>
+</html>
